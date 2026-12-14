@@ -25,16 +25,16 @@ Tres principios:
 4. **Juez** (solo Segunda opinión): **Claude (Recommended)** o **ChatGPT**. Si no responde, usa Claude y dilo.
 5. **Orden A/B** (solo Segunda opinión): `[ $((RANDOM % 2)) -eq 0 ] && echo "A=ChatGPT B=Claude" || echo "A=Claude B=ChatGPT"`
 
-6. **Modelo y nivel de ChatGPT: los eliges tú en cada pedido**, para cada llamada (consulta, extracción, juez), y los pasas con `--modelo` y `--nivel`. Si el usuario indicó modelo o nivel, respétalo. Antes de lanzar, dile en una línea qué elegiste y por qué (por ejemplo: "Extracción con Sol en high: es lectura fiel de 120 páginas, ultra no suma y gasta mucho cupo"). Criterio:
+6. **Modelo y nivel de ChatGPT: los eliges tú en cada pedido**, para cada llamada (consulta, extracción, juez), y los pasas con `--modelo` y `--nivel`. Si el usuario indicó modelo o nivel, respétalo. Antes de lanzar, dile en una línea qué elegiste y por qué (por ejemplo: "Extracción con Sol en high: es lectura fiel de 120 páginas, Astra y ultra no suman y gastan mucho cupo"). Criterio:
 
    | Tarea | Modelo | Nivel |
    |---|---|---|
-   | Análisis decisivo: jurídico, estratégico, con plata o riesgo en juego, o donde el usuario dijo que lo clave es el análisis | `gpt-6.1-sol` | `ultra` |
-   | Pregunta compleja pero acotada, o juez ChatGPT | `gpt-6.1-sol` | `xhigh` |
-   | Extracción del modo relevo (leer y citar fielmente, sin opinar) | `gpt-6.1-sol` | `high`; `xhigh` si el documento es técnico o tiene muchas remisiones cruzadas |
-   | Pregunta factual o corta | `gpt-6.1-sol` | `medium` |
+   | Análisis decisivo: jurídico, estratégico, con plata o riesgo en juego, o donde el usuario dijo que lo clave es el análisis | `gpt-6.3-astra,gpt-6.2-astra` | `ultra` |
+   | Pregunta compleja pero acotada, o juez ChatGPT | `gpt-6.3-astra,gpt-6.2-astra` | `xhigh` |
+   | Extracción del modo relevo (leer y citar fielmente, sin opinar) | `gpt-6.2-sol` | `high`; `xhigh` si el documento es técnico o tiene muchas remisiones cruzadas |
+   | Pregunta factual o corta | `gpt-6.2-sol` | `medium` |
 
-   Ultra tarda mucho más y es lo que más cupo consume; úsalo donde el razonamiento es lo que importa, no para leer. Valores por defecto si no pasas flags: `gpt-6.1-sol` en `ultra` (o las variables `SEGUNDA_OPINION_MODELO` y `SEGUNDA_OPINION_ESFUERZO`). El nivel no depende de la configuración general de Codex. Si el modelo no está disponible en el plan, el script usa el modelo por defecto de Codex y lo deja anotado. No actives opciones de pago.
+   Ultra tarda mucho más y es lo que más cupo consume; úsalo donde el razonamiento es lo que importa, no para leer. Astra es la línea de OpenAI para trabajo profesional complejo; Sol, la general y más barata en cupo. `--modelo` acepta una lista separada por comas: el script prueba en orden y usa el primero habilitado en la cuenta (los modelos nuevos se liberan de a poco), y anota en `nota` los que no estaban. Usa el Codex que trae la app ChatGPT (`/Applications/ChatGPT.app/.../codex-cli/bin/codex`), que se actualiza con la app; el Codex suelto de `~/.local/bin` queda viejo y no accede a Astra. Cuando OpenAI saque un modelo nuevo, agrégalo al principio de la lista (los disponibles están en `~/.codex/models_cache.json`). Valores por defecto si no pasas flags: `gpt-6.3-astra,gpt-6.2-astra` en `ultra` (o las variables `SEGUNDA_OPINION_MODELO` y `SEGUNDA_OPINION_ESFUERZO`). El nivel no depende de la configuración general de Codex. Si el modelo no está disponible en el plan, el script usa el modelo por defecto de Codex y lo deja anotado. No actives opciones de pago.
 
 **Avances.** El script le pide a ChatGPT que, si la tarea es larga, trabaje por etapas y publique mensajes `AVANCE:` con lo ya resuelto. Sirven para dos cosas: mostrarle al usuario cómo va mientras espera, y no perder el trabajo si se corta por tiempo o por límite de uso (quedan en `ARCHIVO.avances`). Para consultas cortas puedes pasar `--sin-avances`.
 
