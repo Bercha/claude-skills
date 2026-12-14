@@ -186,7 +186,7 @@ Cuando la revisión es de un producto que el usuario va a mandar a un tercero (m
 4. **Umbral** (probabilidad de que un lector atento lo vea como IA, estimada por el juez):
    - Mails y mensajes: hasta 20 %. Comentarios, informes y cartas: hasta 30 %.
    - Por encima del umbral, proponer retoques y volver a estimar solo esa pieza después de aplicarlos.
-   - Cláusulas de contratos: sin umbral, el texto jurídico formulario da falsos positivos y manda la precisión.
+   - Cláusulas de contratos: hasta 40 %, medido solo sobre rasgos de IA y no sobre el lenguaje jurídico de formulario (que da falsos positivos). Rasgos: casuística de libro (regular situaciones improbables o hipótesis que en la práctica no pasan), sobreexplicar, redundancias entre cláusulas, simetrías y enumeraciones innecesarias, giros ajenos al uso local. Ningún retoque puede cambiar plazos, montos ni alcance; si sacar un caso de libro cambia el alcance, se marca para que decida el usuario.
    - El % de detectores automáticos es orientativo; el umbral se mide sobre el lector atento.
    - Antes de estimar, el texto ya debe cumplir la forma del usuario (menos comas, sin dos puntos ni enumeraciones prolijas, frases cortas). Esa forma baja el % por sí sola; el paso F pule lo que queda.
 5. Informa al usuario el % por pieza frente al umbral y los cambios propuestos con el texto exacto; aplica solo lo que apruebe.
