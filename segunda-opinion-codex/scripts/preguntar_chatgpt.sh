@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # Uso: preguntar_chatgpt.sh --prompt ARCHIVO --out ARCHIVO [--doc TXT]... [--web] [--timeout SEG]
-#                           [--modelo SLUG] [--nivel low|medium|high|xhigh|max|ultra] [--sin-avances]
+#                           [--modelo SLUG[,SLUG...]] [--nivel low|medium|high|xhigh|max|ultra] [--sin-avances]
 # Envía el prompt (y los documentos) a ChatGPT vía Codex CLI con la suscripción del usuario.
 # Pensado para correr en segundo plano: al terminar crea ARCHIVO.done con el estado y,
 # si ChatGPT publicó avances, ARCHIVO.avances con todos ellos (sirven aunque se corte).
 set -uo pipefail
 PROMPT=""; OUT=""; WEB=0; TIMEOUT=""; DOCS=(); AVANCES=1
-MODEL="${SEGUNDA_OPINION_MODELO:-gpt-6.1-sol}"
+MODEL="${SEGUNDA_OPINION_MODELO:-gpt-6.3-astra,gpt-6.2-astra}"   # lista: prueba en orden hasta que uno esté habilitado
+# Codex: el de la app ChatGPT (se actualiza con la app y habilita los modelos nuevos); si no, el del PATH
+CODEX="${SEGUNDA_OPINION_CODEX:-}"
+for c in "$CODEX" /Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex "$(command -v codex)"; do
+  [ -n "$c" ] && [ -x "$c" ] && { CODEX="$c"; break; }; done
 ESFUERZO="${SEGUNDA_OPINION_ESFUERZO:-ultra}"
 while [ $# -gt 0 ]; do case "$1" in
   --prompt) PROMPT="$2"; shift 2;; --out) OUT="$2"; shift 2;; --doc) DOCS+=("$2"); shift 2;;
@@ -31,7 +35,7 @@ BASE=(exec --skip-git-repo-check --ephemeral --sandbox read-only --color never -
 [ $WEB -eq 1 ] && BASE+=(-c 'web_search="live"')
 
 correr() { # $@ = args extra; respeta TIMEOUT sin depender de `timeout` (no existe en macOS)
-  codex "${BASE[@]}" "$@" - < "$IN" >> "$LOG" 2>&1 & local pid=$! t=0
+  "$CODEX" "${BASE[@]}" "$@" - < "$IN" >> "$LOG" 2>&1 & local pid=$! t=0
   while kill -0 $pid 2>/dev/null; do
     sleep 5; t=$((t+5))
     if [ $t -ge "$TIMEOUT" ]; then kill $pid 2>/dev/null; sleep 2; kill -9 $pid 2>/dev/null; return 124; fi
@@ -40,10 +44,18 @@ correr() { # $@ = args extra; respeta TIMEOUT sin depender de `timeout` (no exis
 }
 
 inicio=$(date +%s); nota=""
-correr -m "$MODEL"; rc=$?
-if [ $rc -ne 0 ] && [ $rc -ne 124 ] && grep -qiE "model.*(not (found|supported|available)|unknown|invalid|unsupported)|(unknown|invalid|unsupported) model" "$LOG"; then
-  nota="el modelo $MODEL no estuvo disponible; se usó el modelo por defecto de Codex"
-  echo "--- reintento sin -m ---" >> "$LOG"; correr; rc=$?
+desde=0  # línea del LOG donde empezó el intento actual
+no_disp() { tail -n +$((desde+1)) "$LOG" | grep -qiE "model.*(not (found|supported|available)|unknown|invalid|unsupported)|(unknown|invalid|unsupported) model|not in.*catalog"; }
+IFS=, read -ra CANDIDATOS <<< "$MODEL"; rc=1; descartados=""
+for m in "${CANDIDATOS[@]}"; do
+  desde=$(wc -l < "$LOG"); echo "--- modelo $m ---" >> "$LOG"; correr -m "$m"; rc=$?
+  if [ $rc -ne 0 ] && [ $rc -ne 124 ] && no_disp; then descartados="$descartados $m"; continue; fi
+  break
+done
+[ -n "$descartados" ] && nota="no habilitados en la cuenta:$descartados"
+if [ $rc -ne 0 ] && [ $rc -ne 124 ] && no_disp; then
+  nota="$nota; ninguno disponible, se usó el modelo por defecto de Codex"
+  desde=$(wc -l < "$LOG"); echo "--- reintento sin -m ---" >> "$LOG"; correr; rc=$?
 fi
 usado=$(grep -iE "^model:" "$LOG" | tail -1 | sed 's/^[Mm]odel: *//')
 nivel=$(grep -iE "^reasoning effort:" "$LOG" | tail -1 | sed 's/^[Rr]easoning effort: *//')
