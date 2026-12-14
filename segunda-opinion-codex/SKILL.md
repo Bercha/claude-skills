@@ -176,6 +176,15 @@ Lo haces tú, en la sesión principal, sobre el texto que vas a entregar (veredi
 
 **Seguimientos:** la misma regla vale después del informe. Cuando, a partir de este análisis, redactes o revises textos derivados (un mail, un resumen, una cláusula), contrasta cada afirmación del texto nuevo con lo ya verificado. Si aparece una afirmación nueva, la verificas antes de entregarla. Los errores suelen colarse al resumir y simplificar.
 
+## Paso F: control final de "suena a IA" (antes de entregar al cliente)
+
+Cuando la revisión es de un producto que el usuario va a mandar a un tercero (mails, comentarios de Word, cartas, informes) y ya está cerrado el fondo, haz una última ronda de segunda opinión solo sobre la forma, con el texto final tal como se va a enviar. La meta no es que parezca escrito sin ayuda, sino quedar en un margen creíble: que pueda notarse que hubo asistencia pero no que lo escribió todo una IA.
+
+1. Arma `$W/docs` con el texto final de cada pieza por separado (mail, comentarios, cláusulas nuevas) y, como referencia de la voz del usuario, textos reales suyos (mails previos). Anonimiza como siempre.
+2. Consulta: estimar por pieza el % de probabilidad de que un lector atento o un detector lo considere IA, citar las frases o patrones que más delatan y proponer cómo lo diría una persona sin tocar el contenido jurídico (plazos, artículos, montos, sentido). Prohibido proponer errores de ortografía o desprolijidad a propósito: naturalidad, no descuido. Pedir los 3 a 5 cambios de más impacto.
+3. ChatGPT con `gpt-6.3-astra,gpt-6.2-astra` en `xhigh` y `--sin-avances`; Claude independiente; juez ciego que integre los % (rango, no promedio forzado) y descarte propuestas que cambien el fondo o reabran decisiones del usuario.
+4. Informa al usuario el % por pieza y los cambios propuestos con el texto exacto; aplica solo lo que apruebe.
+
 ## Reglas
 
 - Codex corre con `--sandbox read-only` y `--ephemeral`: no puede modificar archivos ni guarda la sesión en la Mac. No cambies esas opciones.
