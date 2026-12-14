@@ -183,7 +183,13 @@ Cuando la revisión es de un producto que el usuario va a mandar a un tercero (m
 1. Arma `$W/docs` con el texto final de cada pieza por separado (mail, comentarios, cláusulas nuevas) y, como referencia de la voz del usuario, textos reales suyos (mails previos). Anonimiza como siempre.
 2. Consulta: estimar por pieza el % de probabilidad de que un lector atento o un detector lo considere IA, citar las frases o patrones que más delatan y proponer cómo lo diría una persona sin tocar el contenido jurídico (plazos, artículos, montos, sentido). Prohibido proponer errores de ortografía o desprolijidad a propósito: naturalidad, no descuido. Pedir los 3 a 5 cambios de más impacto.
 3. ChatGPT con `gpt-6.3-astra,gpt-6.2-astra` en `xhigh` y `--sin-avances`; Claude independiente; juez ciego que integre los % (rango, no promedio forzado) y descarte propuestas que cambien el fondo o reabran decisiones del usuario.
-4. Informa al usuario el % por pieza y los cambios propuestos con el texto exacto; aplica solo lo que apruebe.
+4. **Umbral** (probabilidad de que un lector atento lo vea como IA, estimada por el juez):
+   - Mails y mensajes: hasta 20 %. Comentarios, informes y cartas: hasta 30 %.
+   - Por encima del umbral, proponer retoques y volver a estimar solo esa pieza después de aplicarlos.
+   - Cláusulas de contratos: sin umbral, el texto jurídico formulario da falsos positivos y manda la precisión.
+   - El % de detectores automáticos es orientativo; el umbral se mide sobre el lector atento.
+   - Antes de estimar, el texto ya debe cumplir la forma del usuario (menos comas, sin dos puntos ni enumeraciones prolijas, frases cortas). Esa forma baja el % por sí sola; el paso F pule lo que queda.
+5. Informa al usuario el % por pieza frente al umbral y los cambios propuestos con el texto exacto; aplica solo lo que apruebe.
 
 ## Reglas
 
